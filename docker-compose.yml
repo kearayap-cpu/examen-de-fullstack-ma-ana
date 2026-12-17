@@ -1,0 +1,86 @@
+version: "3.8"
+
+services:
+  mysql:
+    restart: unless-stopped
+    image: mysql:8.0
+    container_name: asere-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: asere123
+      MYSQL_DATABASE: asere_barbershop
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pasere123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  user-service:
+    restart: unless-stopped
+    build: ./user-service
+    container_name: asere-user
+    ports:
+      - "8083:8083"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/asere_barbershop?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: asere123
+      JWT_SECRET: AsereBarbershopSecretKey2026SuperSeguraParaJWTTokens123456
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  catalog-service:
+    restart: unless-stopped
+    build: ./catalog-service
+    container_name: asere-catalog
+    ports:
+      - "8081:8081"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/asere_barbershop?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: asere123
+      JWT_SECRET: AsereBarbershopSecretKey2026SuperSeguraParaJWTTokens123456
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  booking-service:
+    restart: unless-stopped
+    build: ./booking-service
+    container_name: asere-booking
+    ports:
+      - "8082:8082"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m -XX:+UseSerialGC"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/asere_barbershop?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: asere123
+      ASERE_CATALOG_URL: http://catalog-service:8081
+      ASERE_USER_URL: http://user-service:8083
+    depends_on:
+      mysql:
+        condition: service_healthy
+      catalog-service:
+        condition: service_started
+      user-service:
+        condition: service_started
+
+  frontend:
+    restart: unless-stopped
+    build: ./frontend
+    container_name: asere-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - user-service
+      - catalog-service
+      - booking-service
+
+volumes:
+  mysql_data:

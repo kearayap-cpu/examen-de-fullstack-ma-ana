@@ -1,0 +1,61 @@
+package com.asere.booking.controller;
+
+import com.asere.booking.model.OrderEntity;
+import com.asere.booking.model.PaymentMethod;
+import com.asere.booking.repository.OrderRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final OrderRepository repo;
+    private final RestTemplate restTemplate;
+
+    @Value("${asere.catalog-url:http://localhost:8081}")
+    private String catalogUrl;
+
+    public OrderController(OrderRepository repo, RestTemplate restTemplate) {
+        this.repo = repo;
+        this.restTemplate = restTemplate;
+    }
+
+    @GetMapping
+    public List<OrderEntity> all() { return repo.findAll(); }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderEntity> byId(@PathVariable Long id) {
+        return repo.findById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<?> create(@RequestBody Map<String, Object> body) {
+        try {
+            OrderEntity order = OrderEntity.builder()
+                    .clientName((String) body.get("clientName"))
+                    .clientEmail((String) body.get("clientEmail"))
+                    .clientPhone((String) body.get("clientPhone"))
+                    .itemsJson(body.get("itemsJson") != null ? body.get("itemsJson").toString() : "[]")
+                    .total(new BigDecimal(body.get("total").toString()))
+                    .paymentMethod(body.get("paymentMethod") != null
+                            ? PaymentMethod.valueOf(body.get("paymentMethod").toString())
+                            : PaymentMethod.LOCAL)
+                    .status("PENDING")
+                    .build();
+
+            // Intentar descontar stock en catalog-service
+            // (items esperados como lista en el frontend; aquí solo registramos la orden)
+            OrderEntity saved = repo.save(order);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+}

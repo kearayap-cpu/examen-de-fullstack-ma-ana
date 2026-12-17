@@ -1,0 +1,333 @@
+:root {
+  --bg-dark: #0c0c0e;
+  --bg-card: #151518;
+  --bg-elevated: #1c1c20;
+  --gold: #c5a059;
+  --gold-hover: #d4b36e;
+  --text-primary: #f5f5f5;
+  --text-secondary: #a0a0a0;
+  --border: #2a2a2e;
+  --success: #28a745;
+  --danger: #dc3545;
+  --warning: #ffc107;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, .brand {
+  font-family: 'Oswald', system-ui, sans-serif;
+  letter-spacing: 0.05em;
+}
+
+/* Navbar */
+.navbar-asere {
+  background-color: var(--bg-card) !important;
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 0;
+}
+
+.navbar-asere .navbar-brand {
+  color: var(--gold) !important;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.navbar-asere .nav-link {
+  color: var(--text-secondary) !important;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.navbar-asere .nav-link:hover,
+.navbar-asere .nav-link.active {
+  color: var(--gold) !important;
+}
+
+/* Cards */
+.card-asere {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: transform 0.2s, border-color 0.2s;
+  overflow: hidden;
+}
+
+.card-asere:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+}
+
+.card-asere .card-title {
+  color: var(--text-primary);
+  font-family: 'Oswald', sans-serif;
+}
+
+.card-asere .card-text {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.price {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* Buttons */
+.btn-gold {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #0c0c0e;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-gold:hover {
+  background-color: var(--gold-hover);
+  border-color: var(--gold-hover);
+  color: #0c0c0e;
+}
+
+.btn-outline-gold {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: transparent;
+}
+
+.btn-outline-gold:hover {
+  background-color: var(--gold);
+  color: #0c0c0e;
+}
+
+/* Forms */
+.form-control, .form-select {
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 0.2rem rgba(197, 160, 89, 0.25) !important;
+}
+
+.form-label {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Tables */
+.table-asere {
+  color: var(--text-primary);
+}
+
+.table-asere thead th {
+  background-color: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--gold);
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+}
+
+.table-asere td {
+  border-color: var(--border);
+  vertical-align: middle;
+}
+
+.table-asere tbody tr:hover {
+  background-color: var(--bg-elevated);
+}
+
+/* Badge */
+.badge-featured {
+  background-color: var(--gold);
+  color: #0c0c0e;
+}
+
+/* Hero */
+.hero {
+  background: linear-gradient(135deg, #0c0c0e 0%, #1a1a1e 50%, #0c0c0e 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 4rem 0;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 3rem;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.hero p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto 1.5rem;
+}
+
+/* Section titles */
+.section-title {
+  font-size: 1.8rem;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+/* Admin sidebar look */
+.admin-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+/* Status badges */
+.badge-pending { background-color: #6c757d; }
+.badge-confirmed { background-color: #28a745; }
+.badge-cancelled { background-color: #dc3545; }
+.badge-completed { background-color: #0d6efd; }
+
+/* Footer */
+.footer-asere {
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 2rem 0;
+  margin-top: 4rem;
+  text-align: center;
+}
+
+.footer-asere a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+/* Hero con video */
+.hero-video {
+  position: relative;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-video-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  z-index: 0;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(12, 12, 14, 0.85) 0%,
+    rgba(12, 12, 14, 0.7) 50%,
+    rgba(12, 12, 14, 0.85) 100%
+  );
+  z-index: 1;
+}
+
+.hero-video h1 {
+  font-size: 3.2rem;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+}
+
+.hero-video p {
+  color: #ddd;
+  font-size: 1.15rem;
+  max-width: 620px;
+  margin: 0 auto 1.75rem;
+}
+
+/* Detail page image */
+.detail-img {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+/* Fondo de video global */
+body {
+  background: transparent !important;
+}
+
+.card-asere, .admin-card, .navbar-asere, .footer-asere {
+  background-color: rgba(21, 21, 24, 0.92) !important;
+  backdrop-filter: blur(6px);
+}
+/* Contenedor fijo detrás de todo */
+.video-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none; /* no bloquea clicks */
+}
+
+/* El video cubre toda la pantalla sin deformarse feo */
+.video-bg__media {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+}
+
+/* Oscurece el video para que letras y cards se lean */
+.video-bg__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 12, 14, 0.78); /* sube a 0.85 si aún se ve poco */
+}
+
+/* El contenido va ENCIMA del video */
+.app-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* Cards un poco opacas para contraste */
+.card-asere,
+.admin-card,
+.navbar-asere,
+.footer-asere {
+  background-color: rgba(21, 21, 24, 0.92) !important;
+  backdrop-filter: blur(6px);
+}
+
+body {
+  background: #0c0c0e; /* por si el video tarda en cargar */
+}
