@@ -3,12 +3,23 @@ import { useCart } from '../context/CartContext';
 import { createOrder } from '../services/api';
 import { useState } from 'react';
 import { COMUNAS } from '../data/comunas';
+import { useAuth } from '../context/AuthContext';
+import { formatRut, isValidRut, rutForApi } from '../utils/rut';
 
 function Carrito() {
   const { cart, updateQty, removeItem, clearCart, totalPrice } = useCart();
+  const { user } = useAuth();
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ clientName: '', clientEmail: '', clientPhone: '', commune: '', paymentMethod: 'LOCAL' });
+  const [ordered, setOrdered] = useState(false);
+  const [form, setForm] = useState({
+    clientName: user?.name || '',
+    clientEmail: user?.email || '',
+    clientPhone: '',
+    rut: user?.rut ? formatRut(user.rut) : '',
+    commune: '',
+    paymentMethod: 'LOCAL',
+  });
 
   const formatPrice = (p) =>
     new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(p);
@@ -16,6 +27,10 @@ function Carrito() {
   const checkout = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return;
+    if (!isValidRut(form.rut)) {
+      setMsg('RUT inválido. Revisa el número y el dígito verificador.');
+      return;
+    }
     if (!form.commune) {
       setMsg('Selecciona la comuna desde la que vienes.');
       return;
@@ -27,19 +42,34 @@ function Carrito() {
         clientName: form.clientName,
         clientEmail: form.clientEmail,
         clientPhone: form.clientPhone,
+        rut: rutForApi(form.rut),
         commune: form.commune,
         itemsJson: JSON.stringify(cart.map((i) => ({ id: i.id, name: i.name, price: i.price, cantidad: i.cantidad }))),
         total: totalPrice,
         paymentMethod: form.paymentMethod,
       });
       clearCart();
-      setMsg('¡Pedido registrado! Te contactaremos para coordinar la entrega/retiro.');
+      setOrdered(true);
     } catch (err) {
       setMsg(err.response?.data?.error || 'Error al crear el pedido');
     } finally {
       setLoading(false);
     }
   };
+
+  if (ordered) {
+    return (
+      <div className="container order-success">
+        <svg className="check-anim" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="24" />
+          <path d="M14 27l8 8 16-17" />
+        </svg>
+        <h2 className="section-title border-0 mt-3">¡Pedido registrado!</h2>
+        <p className="text-secondary mb-4">Te contactaremos para coordinar la entrega/retiro.</p>
+        <Link to="/productos" className="btn btn-gold">Seguir comprando</Link>
+      </div>
+    );
+  }
 
   if (cart.length === 0 && !msg) {
     return (
@@ -54,9 +84,7 @@ function Carrito() {
   return (
     <div className="container py-5">
       <h1 className="section-title">Carrito</h1>
-      {msg && (
-        <div className={`alert ${msg.startsWith('¡Pedido') ? 'alert-success' : 'alert-danger'}`}>{msg}</div>
-      )}
+      {msg && <div className="alert alert-danger">{msg}</div>}
       {cart.length > 0 && (
         <div className="row g-4">
           <div className="col-lg-7">
@@ -84,6 +112,12 @@ function Carrito() {
                   <label className="form-label">Nombre *</label>
                   <input className="form-control" required value={form.clientName}
                     onChange={(e) => setForm({ ...form, clientName: e.target.value })} />
+                </div>
+                <div className="mb-2">
+                  <label className="form-label">RUT *</label>
+                  <input className="form-control" required placeholder="12.345.678-5" maxLength={12}
+                    value={form.rut}
+                    onChange={(e) => setForm({ ...form, rut: formatRut(e.target.value) })} />
                 </div>
                 <div className="mb-2">
                   <label className="form-label">Teléfono *</label>

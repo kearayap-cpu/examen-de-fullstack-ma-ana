@@ -16,6 +16,10 @@ public class OrderEntity {
     private String clientEmail;
     private String clientPhone;
 
+    /** RUT del cliente (formato 12345678-5) */
+    @Column(length = 12)
+    private String rut;
+
     /** Comuna de procedencia del cliente */
     @Column(length = 80)
     private String commune;

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getServices } from '../services/api';
+import Reveal from '../components/Reveal';
+import SkeletonCards from '../components/SkeletonCards';
 
 const CATEGORIES = {
   HAIRCUT: 'Cortes',
@@ -50,13 +52,11 @@ function Services() {
       </div>
 
       {loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-warning"></div>
-        </div>
+        <SkeletonCards count={6} />
       ) : (
         <div className="row g-4">
-          {filtered.map((s) => (
-            <div className="col-md-6 col-lg-4" key={s.id}>
+          {filtered.map((s, i) => (
+            <Reveal className="col-md-6 col-lg-4" key={s.id} delay={(i % 6) * 80}>
               <Link to={`/servicios/${s.id}`} className="text-decoration-none">
                 <div className="card card-asere h-100">
                   <img
@@ -81,7 +81,7 @@ function Services() {
                   </div>
                 </div>
               </Link>
-            </div>
+            </Reveal>
           ))}
           {filtered.length === 0 && (
             <p className="text-secondary">No hay servicios en esta categoría.</p>

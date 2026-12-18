@@ -2,13 +2,14 @@ import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { getFeaturedServices, getFeaturedProducts } from '../services/api';
 import gsap from 'gsap';
+import Reveal from '../components/Reveal';
+import SkeletonCards from '../components/SkeletonCards';
 
 function Home() {
   const [services, setServices] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const heroRef = useRef(null);
-  const cardsRef = useRef(null);
 
   useEffect(() => {
     Promise.all([getFeaturedServices(), getFeaturedProducts()])
@@ -30,16 +31,6 @@ function Home() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!loading && cardsRef.current) {
-      gsap.fromTo(
-        cardsRef.current.querySelectorAll('.card-asere'),
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power2.out' }
-      );
-    }
-  }, [loading]);
-
   const formatPrice = (price) =>
     new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(price);
 
@@ -57,15 +48,15 @@ function Home() {
         </div>
       </section>
 
-      <div className="container py-5" ref={cardsRef}>
+      <div className="container py-5">
         {loading ? (
-          <div className="text-center py-5"><div className="spinner-border text-warning"></div></div>
+          <SkeletonCards count={3} colClass="col-md-4" />
         ) : (
           <>
             <h2 className="section-title">Servicios destacados</h2>
             <div className="row g-4 mb-5">
-              {services.map((s) => (
-                <div className="col-md-4" key={s.id}>
+              {services.map((s, i) => (
+                <Reveal className="col-md-4" key={s.id} delay={i * 90}>
                   <Link to={`/servicios/${s.id}`} className="text-decoration-none">
                     <div className="card card-asere h-100">
                       {s.imageUrl && (
@@ -84,13 +75,13 @@ function Home() {
                       </div>
                     </div>
                   </Link>
-                </div>
+                </Reveal>
               ))}
             </div>
             <h2 className="section-title">Productos destacados</h2>
             <div className="row g-4">
-              {products.map((p) => (
-                <div className="col-md-4" key={p.id}>
+              {products.map((p, i) => (
+                <Reveal className="col-md-4" key={p.id} delay={i * 90}>
                   <Link to={`/productos/${p.id}`} className="text-decoration-none">
                     <div className="card card-asere h-100">
                       {p.imageUrl && (
@@ -109,7 +100,7 @@ function Home() {
                       </div>
                     </div>
                   </Link>
-                </div>
+                </Reveal>
               ))}
             </div>
           </>

@@ -183,7 +183,7 @@ function Admin() {
             <div className="table-responsive">
               <table className="table table-asere table-hover">
                 <thead>
-                  <tr><th>ID</th><th>Cliente</th><th>Teléfono</th><th>Comuna</th><th>Total</th><th>Pago</th><th>Estado</th><th>Items</th><th>Acciones</th></tr>
+                  <tr><th>ID</th><th>Cliente</th><th>Teléfono</th><th>RUT</th><th>Comuna</th><th>Total</th><th>Pago</th><th>Estado</th><th>Items</th><th>Acciones</th></tr>
                 </thead>
                 <tbody>
                   {orders.map((o) => (
@@ -191,6 +191,7 @@ function Admin() {
                       <td>{o.id}</td>
                       <td>{o.clientName}</td>
                       <td>{o.clientPhone}</td>
+                      <td>{o.rut || '—'}</td>
                       <td>{o.commune || '—'}</td>
                       <td>{formatPrice(o.total)}</td>
                       <td>{o.paymentMethod}</td>
@@ -212,7 +213,7 @@ function Admin() {
                     </tr>
                   ))}
                   {orders.length === 0 && (
-                    <tr><td colSpan="9" className="text-center text-secondary">No hay órdenes</td></tr>
+                    <tr><td colSpan="10" className="text-center text-secondary">No hay órdenes</td></tr>
                   )}
                 </tbody>
               </table>

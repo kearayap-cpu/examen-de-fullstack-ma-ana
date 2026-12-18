@@ -14,6 +14,7 @@ import Tetris from './pages/Tetris';
 import ListaPrecios from './pages/ListaPrecios';
 import Carrito from './pages/Carrito';
 import VideoBackground from './components/VideoBackground';
+import PageTransition from './components/PageTransition';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
           <VideoBackground />
           <div className="app-content">
             <Navbar />
+            <PageTransition>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/servicios" element={<Services />} />
@@ -46,6 +48,7 @@ function App() {
                 }
               />
             </Routes>
+            </PageTransition>
             <footer className="footer-asere">
               <div className="container">
                 <p className="mb-0">

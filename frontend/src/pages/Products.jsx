@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProducts } from '../services/api';
 import { useCart } from '../context/CartContext';
+import Reveal from '../components/Reveal';
+import SkeletonCards from '../components/SkeletonCards';
 
 function Products() {
   const [products, setProducts] = useState([]);
@@ -34,13 +36,11 @@ function Products() {
         </div>
       )}
       {loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-warning"></div>
-        </div>
+        <SkeletonCards count={6} />
       ) : (
         <div className="row g-4">
-          {products.map((p) => (
-            <div className="col-md-6 col-lg-4" key={p.id}>
+          {products.map((p, i) => (
+            <Reveal className="col-md-6 col-lg-4" key={p.id} delay={(i % 6) * 80}>
               <div className="card card-asere h-100">
                 <Link to={`/productos/${p.id}`}>
                   <img
@@ -80,7 +80,7 @@ function Products() {
                   </button>
                 </div>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       )}

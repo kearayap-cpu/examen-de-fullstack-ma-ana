@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -5,12 +6,21 @@ import { useCart } from '../context/CartContext';
 function Navbar() {
   const { user, logout, isAdmin, isVendedor } = useAuth();
   const { totalItems } = useCart();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-asere sticky-top">
+    <nav className={`navbar navbar-expand-lg navbar-asere sticky-top ${scrolled ? 'navbar-scrolled' : ''}`}>
       <div className="container">
-        <Link className="navbar-brand" to="/">
-          ASERE <span style={{ color: '#f5f5f5' }}>BARBER</span>
+        <Link className="navbar-brand d-flex align-items-center" to="/">
+          <span className="barber-pole" aria-hidden="true" />
+          <span>ASERE <span style={{ color: '#f5f5f5' }}>BARBER</span></span>
         </Link>
         <button
           className="navbar-toggler"
@@ -46,7 +56,8 @@ function Navbar() {
                 Carrito
                 {totalItems > 0 && (
                   <span
-                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                    key={totalItems}
+                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-badge-pop"
                     style={{ background: '#c5a059', color: '#0c0c0e', fontSize: '0.7rem' }}
                   >
                     {totalItems}

@@ -3,6 +3,7 @@ package com.asere.booking.controller;
 import com.asere.booking.model.OrderEntity;
 import com.asere.booking.model.PaymentMethod;
 import com.asere.booking.repository.OrderRepository;
+import com.asere.booking.util.RutUtil;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -41,6 +42,11 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<?> create(@RequestBody Map<String, Object> body) {
         try {
+            String rut = RutUtil.normalize(body.get("rut") != null ? body.get("rut").toString() : null);
+            if (rut == null) {
+                return ResponseEntity.badRequest().body(Map.of("error", "RUT inválido. Ejemplo: 12.345.678-5"));
+            }
+
             Object communeRaw = body.get("commune");
             String commune = communeRaw != null ? communeRaw.toString().trim() : "";
             if (commune.isEmpty()) {
@@ -51,6 +57,7 @@ public class OrderController {
                     .clientName((String) body.get("clientName"))
                     .clientEmail((String) body.get("clientEmail"))
                     .clientPhone((String) body.get("clientPhone"))
+                    .rut(rut)
                     .commune(commune)
                     .itemsJson(body.get("itemsJson") != null ? body.get("itemsJson").toString() : "[]")
                     .total(new BigDecimal(body.get("total").toString()))
