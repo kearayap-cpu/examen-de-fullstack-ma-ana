@@ -2,12 +2,13 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { createOrder } from '../services/api';
 import { useState } from 'react';
+import { COMUNAS } from '../data/comunas';
 
 function Carrito() {
   const { cart, updateQty, removeItem, clearCart, totalPrice } = useCart();
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ clientName: '', clientEmail: '', clientPhone: '', paymentMethod: 'LOCAL' });
+  const [form, setForm] = useState({ clientName: '', clientEmail: '', clientPhone: '', commune: '', paymentMethod: 'LOCAL' });
 
   const formatPrice = (p) =>
     new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(p);
@@ -15,6 +16,10 @@ function Carrito() {
   const checkout = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return;
+    if (!form.commune) {
+      setMsg('Selecciona la comuna desde la que vienes.');
+      return;
+    }
     setLoading(true);
     setMsg('');
     try {
@@ -22,6 +27,7 @@ function Carrito() {
         clientName: form.clientName,
         clientEmail: form.clientEmail,
         clientPhone: form.clientPhone,
+        commune: form.commune,
         itemsJson: JSON.stringify(cart.map((i) => ({ id: i.id, name: i.name, price: i.price, cantidad: i.cantidad }))),
         total: totalPrice,
         paymentMethod: form.paymentMethod,
@@ -48,7 +54,9 @@ function Carrito() {
   return (
     <div className="container py-5">
       <h1 className="section-title">Carrito</h1>
-      {msg && <div className="alert alert-success">{msg}</div>}
+      {msg && (
+        <div className={`alert ${msg.startsWith('¡Pedido') ? 'alert-success' : 'alert-danger'}`}>{msg}</div>
+      )}
       {cart.length > 0 && (
         <div className="row g-4">
           <div className="col-lg-7">
@@ -86,6 +94,16 @@ function Carrito() {
                   <label className="form-label">Email</label>
                   <input type="email" className="form-control" value={form.clientEmail}
                     onChange={(e) => setForm({ ...form, clientEmail: e.target.value })} />
+                </div>
+                <div className="mb-2">
+                  <label className="form-label">¿De qué comuna eres? *</label>
+                  <select className="form-select" required value={form.commune}
+                    onChange={(e) => setForm({ ...form, commune: e.target.value })}>
+                    <option value="">Selecciona tu comuna</option>
+                    {COMUNAS.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
                 </div>
                 <div className="mb-3">
                   <label className="form-label">Pago</label>

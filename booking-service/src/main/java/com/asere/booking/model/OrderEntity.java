@@ -16,6 +16,10 @@ public class OrderEntity {
     private String clientEmail;
     private String clientPhone;
 
+    /** Comuna de procedencia del cliente */
+    @Column(length = 80)
+    private String commune;
+
     @Column(length = 3000)
     private String itemsJson;
 

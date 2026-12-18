@@ -38,10 +38,17 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<?> create(@RequestBody Map<String, Object> body) {
         try {
+            Object communeRaw = body.get("commune");
+            String commune = communeRaw != null ? communeRaw.toString().trim() : "";
+            if (commune.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("error", "La comuna es obligatoria"));
+            }
+
             OrderEntity order = OrderEntity.builder()
                     .clientName((String) body.get("clientName"))
                     .clientEmail((String) body.get("clientEmail"))
                     .clientPhone((String) body.get("clientPhone"))
+                    .commune(commune)
                     .itemsJson(body.get("itemsJson") != null ? body.get("itemsJson").toString() : "[]")
                     .total(new BigDecimal(body.get("total").toString()))
                     .paymentMethod(body.get("paymentMethod") != null

@@ -32,8 +32,8 @@ const formatPrice = (price) =>
   new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(price);
 
 /**
-- Gestión (crear / editar / eliminar) de productos o servicios.
-- kind: 'product' | 'service'
+ * Gestión (crear / editar / eliminar) de productos o servicios.
+ * kind: 'product' | 'service'
  */
 function CatalogCrud({ kind, items, onChanged }) {
   const isProduct = kind === 'product';
@@ -45,10 +45,6 @@ function CatalogCrud({ kind, items, onChanged }) {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    if (name === 'stock') {
-      const num = Number(value);
-      if (value !== '' && (num < 0 || num > 20)) return;
-    }
     setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
   };
 
@@ -79,10 +75,6 @@ function CatalogCrud({ kind, items, onChanged }) {
     };
     if (!(payload.price > 0)) {
       setMsg({ type: 'danger', text: 'El precio debe ser mayor a 0.' });
-      return;
-    }
-    if (isProduct && (payload.stock < 0 || payload.stock > 20)) {
-      setMsg({ type: 'danger', text: 'El stock debe estar entre 0 y 20.' });
       return;
     }
     setSaving(true);
@@ -153,8 +145,8 @@ function CatalogCrud({ kind, items, onChanged }) {
             {isProduct ? (
               <>
                 <div className="col-md-3">
-                  <label className="form-label">Stock (máx. 20)</label>
-                  <input className="form-control" type="number" min="0" max="20" name="stock"
+                  <label className="form-label">Stock</label>
+                  <input className="form-control" type="number" min="0" name="stock"
                     value={form.stock} onChange={handleChange} />
                 </div>
                 <div className="col-md-6">
