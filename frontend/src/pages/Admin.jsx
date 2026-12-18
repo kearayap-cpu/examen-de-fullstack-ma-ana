@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import {
   getAppointments, updateAppointmentStatus,
   getAllServices, getAllProducts, getAllBarbers, getOrders,
@@ -68,6 +68,28 @@ function Admin() {
   const formatDate = (dt) => {
     if (!dt) return '—';
     return new Date(dt).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
+  };
+
+  const renderItems = (itemsJson) => {
+    try {
+      const parsed = typeof itemsJson === 'string' ? JSON.parse(itemsJson) : itemsJson;
+      if (!Array.isArray(parsed) || parsed.length === 0) return '—';
+      return (
+        <ul className="list-unstyled mb-0 small">
+          {parsed.map((item, idx) => (
+            <li key={idx} className="mb-1">
+              <strong style={{ color: '#c5a059' }}>{item.cantidad || 1}x</strong>{' '}
+              {item.name}{' '}
+              <span className="text-secondary">
+                ({formatPrice(item.price)})
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
+    } catch {
+      return <small>{itemsJson || '—'}</small>;
+    }
   };
 
   const formatPrice = (price) =>
@@ -182,11 +204,11 @@ function Admin() {
                       <td>{o.id}</td>
                       <td>{o.clientName}</td>
                       <td>{o.clientPhone}</td>
-                      <td>{o.commune || '—'}</td>
+                      <td>{o.commune || 'Retiro en tienda'}</td>
                       <td>{formatPrice(o.total)}</td>
                       <td>{o.paymentMethod}</td>
-                      <td>{o.status}</td>
-                      <td><small>{o.itemsJson}</small></td>
+                      <td>{statusBadge(o.status)}</td>
+                      <td>{renderItems(o.itemsJson)}</td>
                     </tr>
                   ))}
                   {orders.length === 0 && (
@@ -333,3 +355,4 @@ function Admin() {
 }
 
 export default Admin;
+
