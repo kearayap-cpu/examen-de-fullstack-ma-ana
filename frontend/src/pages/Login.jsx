@@ -2,16 +2,20 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser, registerUser } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { formatRut, isValidRut, rutForApi } from '../utils/rut';
 
 function Login() {
   const [isRegister, setIsRegister] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', rut: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: name === 'rut' ? formatRut(value) : value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,7 +24,12 @@ function Login() {
     try {
       let res;
       if (isRegister) {
-        res = await registerUser(form);
+        if (!isValidRut(form.rut)) {
+          setError('RUT inválido. Revisa el número y el dígito verificador.');
+          setLoading(false);
+          return;
+        }
+        res = await registerUser({ ...form, rut: rutForApi(form.rut) });
       } else {
         res = await loginUser({ email: form.email, password: form.password });
       }
@@ -54,6 +63,21 @@ function Login() {
                     name="name"
                     value={form.name}
                     onChange={handleChange}
+                    required
+                  />
+                </div>
+              )}
+              {isRegister && (
+                <div className="mb-3">
+                  <label className="form-label">RUT *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    name="rut"
+                    placeholder="12.345.678-5"
+                    value={form.rut}
+                    onChange={handleChange}
+                    maxLength={12}
                     required
                   />
                 </div>

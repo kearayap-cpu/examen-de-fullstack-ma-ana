@@ -19,6 +19,10 @@ public class User {
     @NotBlank @Email @Column(nullable = false, unique = true, length = 150)
     private String email;
 
+    /** RUT chileno normalizado (12345678-5). Se valida en el registro; las cuentas antiguas pueden no tenerlo. */
+    @Column(unique = true, length = 12)
+    private String rut;
+
     @NotBlank @Size(min = 4)
     @Column(nullable = false)
     private String password;

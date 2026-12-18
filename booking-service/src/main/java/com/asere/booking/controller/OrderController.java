@@ -11,10 +11,13 @@ import org.springframework.web.client.RestTemplate;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
+
+    private static final Set<String> STATUSES = Set.of("PENDING", "CONFIRMED", "DELIVERED", "CANCELLED");
 
     private final OrderRepository repo;
     private final RestTemplate restTemplate;
@@ -64,5 +67,20 @@ public class OrderController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<?> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        String st = body.get("status");
+        if (st == null) return ResponseEntity.badRequest().body(Map.of("error", "status requerido"));
+        st = st.toUpperCase();
+        if (!STATUSES.contains(st)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Estado inválido. Use: PENDING, CONFIRMED, DELIVERED, CANCELLED"));
+        }
+        final String newStatus = st;
+        return repo.findById(id).map(o -> {
+            o.setStatus(newStatus);
+            return ResponseEntity.ok(repo.save(o));
+        }).orElse(ResponseEntity.notFound().build());
     }
 }

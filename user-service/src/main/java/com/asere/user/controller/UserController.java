@@ -4,6 +4,7 @@ import com.asere.user.enums.Role;
 import com.asere.user.model.User;
 import com.asere.user.repository.UserRepository;
 import com.asere.user.security.JwtService;
+import com.asere.user.util.RutUtil;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +35,14 @@ public class UserController {
         if (repo.existsByEmail(user.getEmail())) {
             return ResponseEntity.badRequest().body(Map.of("error", "El email ya está registrado"));
         }
+        String rut = RutUtil.normalize(user.getRut());
+        if (rut == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "RUT inválido. Ejemplo: 12.345.678-5"));
+        }
+        if (repo.existsByRut(rut)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "El RUT ya está registrado"));
+        }
+        user.setRut(rut);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         if (user.getRole() == null) {
             user.setRole(Role.CLIENTE);

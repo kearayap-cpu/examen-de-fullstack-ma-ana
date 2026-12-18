@@ -49,6 +49,7 @@ export const updateAppointmentStatus = (id, status) => booking.patch(`/appointme
 export const deleteAppointment = (id) => booking.delete(`/appointments/${id}`);
 export const createOrder = (data) => booking.post('/orders', data);
 export const getOrders = () => booking.get('/orders');
+export const updateOrderStatus = (id, status) => booking.patch(`/orders/${id}/status`, { status });
 
 // USERS / AUTH
 export const registerUser = (data) => users.post('/auth/register', data);

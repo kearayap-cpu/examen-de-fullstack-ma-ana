@@ -1,7 +1,7 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   getAppointments, updateAppointmentStatus,
-  getAllServices, getAllProducts, getAllBarbers, getOrders,
+  getAllServices, getAllProducts, getAllBarbers, getOrders, updateOrderStatus,
 } from '../services/api';
 import { DEFAULT_ITEMS } from './ListaPrecios';
 import TipTapEditor from '../components/TipTapEditor';
@@ -65,38 +65,25 @@ function Admin() {
     }
   };
 
+  const changeOrderStatus = async (id, status) => {
+    try {
+      await updateOrderStatus(id, status);
+      loadData();
+    } catch {
+      alert('Error al cambiar estado del pedido');
+    }
+  };
+
   const formatDate = (dt) => {
     if (!dt) return '—';
     return new Date(dt).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
-  };
-
-  const renderItems = (itemsJson) => {
-    try {
-      const parsed = typeof itemsJson === 'string' ? JSON.parse(itemsJson) : itemsJson;
-      if (!Array.isArray(parsed) || parsed.length === 0) return '—';
-      return (
-        <ul className="list-unstyled mb-0 small">
-          {parsed.map((item, idx) => (
-            <li key={idx} className="mb-1">
-              <strong style={{ color: '#c5a059' }}>{item.cantidad || 1}x</strong>{' '}
-              {item.name}{' '}
-              <span className="text-secondary">
-                ({formatPrice(item.price)})
-              </span>
-            </li>
-          ))}
-        </ul>
-      );
-    } catch {
-      return <small>{itemsJson || '—'}</small>;
-    }
   };
 
   const formatPrice = (price) =>
     new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(price);
 
   const statusBadge = (status) => {
-    const map = { PENDING: 'badge-pending', CONFIRMED: 'badge-confirmed', CANCELLED: 'badge-cancelled', COMPLETED: 'badge-completed' };
+    const map = { PENDING: 'badge-pending', CONFIRMED: 'badge-confirmed', CANCELLED: 'badge-cancelled', COMPLETED: 'badge-completed', DELIVERED: 'badge-completed' };
     return <span className={`badge ${map[status] || 'bg-secondary'}`}>{status}</span>;
   };
 
@@ -196,7 +183,7 @@ function Admin() {
             <div className="table-responsive">
               <table className="table table-asere table-hover">
                 <thead>
-                  <tr><th>ID</th><th>Cliente</th><th>Teléfono</th><th>Comuna</th><th>Total</th><th>Pago</th><th>Estado</th><th>Items</th></tr>
+                  <tr><th>ID</th><th>Cliente</th><th>Teléfono</th><th>Comuna</th><th>Total</th><th>Pago</th><th>Estado</th><th>Items</th><th>Acciones</th></tr>
                 </thead>
                 <tbody>
                   {orders.map((o) => (
@@ -204,15 +191,28 @@ function Admin() {
                       <td>{o.id}</td>
                       <td>{o.clientName}</td>
                       <td>{o.clientPhone}</td>
-                      <td>{o.commune || 'Retiro en tienda'}</td>
+                      <td>{o.commune || '—'}</td>
                       <td>{formatPrice(o.total)}</td>
                       <td>{o.paymentMethod}</td>
                       <td>{statusBadge(o.status)}</td>
-                      <td>{renderItems(o.itemsJson)}</td>
+                      <td><small>{o.itemsJson}</small></td>
+                      <td>
+                        <div className="btn-group btn-group-sm">
+                          {o.status === 'PENDING' && (
+                            <button className="btn btn-success btn-sm" onClick={() => changeOrderStatus(o.id, 'CONFIRMED')}>Confirmar</button>
+                          )}
+                          {o.status === 'CONFIRMED' && (
+                            <button className="btn btn-primary btn-sm" onClick={() => changeOrderStatus(o.id, 'DELIVERED')}>Entregado</button>
+                          )}
+                          {o.status !== 'CANCELLED' && o.status !== 'DELIVERED' && (
+                            <button className="btn btn-danger btn-sm" onClick={() => changeOrderStatus(o.id, 'CANCELLED')}>Cancelar</button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                   {orders.length === 0 && (
-                    <tr><td colSpan="8" className="text-center text-secondary">No hay órdenes</td></tr>
+                    <tr><td colSpan="9" className="text-center text-secondary">No hay órdenes</td></tr>
                   )}
                 </tbody>
               </table>
@@ -355,4 +355,3 @@ function Admin() {
 }
 
 export default Admin;
-
